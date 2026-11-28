@@ -1,0 +1,18 @@
+{
+  "statusCode": 200,
+  "data": {
+    "user": {
+      "_id": "6b0a62564c7fd4aaf4dd9435",
+      "username": "pw_api_user_1795838755212",
+      "email": "playwright.api.1795838755212@example.com",
+      "fullname": "Playwright API Tester",
+      "createdAt": "2026-11-28T05:10:46.416Z",
+      "updatedAt": "2026-11-28T05:10:47.687Z",
+      "__v": 0
+    },
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjBhNjI1NjRjN2ZkNGFhZjRkZDk0MzUiLCJlbWFpbCI6InBsYXl3cmlnaHQuYXBpLjE3OTU4Mzg3NTUyMTJAZXhhbXBsZS5jb20iLCJ1c2VybmFtZSI6IlBsYXl3cmlnaHQgQVBJIFRlc3RlciIsImlhdCI6MTc5NTg0MjY0NywiZXhwIjoxNzk1OTI5MDQ3fQ.5JjmqE_LlsdbnYpbDqy_oQ9aCvkNjJkfxcz9_6imdig",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjBhNjI1NjRjN2ZkNGFhZjRkZDk0MzUiLCJlbWFpbCI6InBsYXl3cmlnaHQuYXBpLjE3OTU4Mzg3NTUyMTJAZXhhbXBsZS5jb20iLCJ1c2VybmFtZSI6IlBsYXl3cmlnaHQgQVBJIFRlc3RlciIsImlhdCI6MTc5NTg0MjY0NywiZXhwIjoxNzk2NzA2NjQ3fQ.JkxmY4bCa0W0SbwdkQl1nDIL9Wd5xrmAUtZko0E2xgY"
+  },
+  "message": "User Logged in successfully",
+  "success": true
+}

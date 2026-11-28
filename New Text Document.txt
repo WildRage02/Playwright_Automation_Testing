@@ -1,0 +1,2230 @@
+Project:
+
+Build an Automation Framework using Playwright with JS
+
+Objective:
+This project aims to enhance your understanding of Playwright with JS. You will be responsible
+for building a robust and maintainable automation framework adhering to industry’s best
+practices, covering both UI and API test automation and running it through a CI/CD pipeline built
+with Jenkins and Docker.
+Project Requirements:
+1. Choose an Application: Select a web application (e.g., online shopping site, banking
+website, social media platform) for your automation testing.
+2. Framework Architecture:
+o Design and document a clear architecture diagram for your framework.
+o Consider elements like:
+ Test Suites
+ Test Cases
+ Test Data
+ Page Objects
+ Utilities (e.g., Logging, Reporting, Configuration)
+
+3. Page Object Model (POM):
+o Implement the Page Object Model design pattern to improve code reusability and
+maintainability.
+o Create separate classes for each page element and their corresponding actions.
+4. Data-Driven Testing:
+o Implement data-driven testing using JSON files to store test data.
+o Your framework should be able to read data from these files and dynamically
+execute tests with different input values.
+
+5. Reporting:
+o Integrate a comprehensive reporting mechanism.
+o Options include:
+ Allure Reporting
+o The report should include:
+ Test summary
+ Detailed test results (pass/fail)
+ Screenshots of failures
+ Execution time
+ Logs
+
+6. Core/Generalized Modular Methods:
+o Develop reusable methods for common actions like:
+ Login/Logout
+ Navigation
+ Wait conditions (explicit and implicit)
+ Taking screenshots
+ Handling alerts/popups
+
+7. Framework Core Structure (Mandatory Components):
+In addition to the above requirements, your automation framework must also include
+the following core components as part of industry best practices:
+ Utilities Layer:
+o Develop a separate utilities layer for reusable helper functions such as:
+ Screenshot utility
+ Common wait utilities
+
+ Hooks (Setup &amp; Teardown Mechanism):
+o Implement Playwright test hooks for global setup and teardown.
+
+o Examples:
+ beforeAll / afterAll
+ beforeEach / afterEach
+o Use hooks to handle:
+ Browser setup and closure
+ Test initialization
+ Reporting integration
+ Screenshot capture on failure
+
+ API Automation:
+o Implement API test automation using Playwright’s built-in API testing support
+(APIRequestContext / request fixture).
+o Cover the common HTTP methods:
+ GET, POST, PUT/PATCH and DELETE
+o Validate:
+ Status codes
+ Response body and JSON schema
+ Response headers and response time
+o Store API endpoints, request payloads and expected results in JSON/XML test
+data files (data-driven).
+o Include API test results in the same test report as the UI tests.
+
+ CI/CD Pipeline (Jenkins &amp; Docker):
+o Containerize the framework using Docker:
+ Write a Dockerfile (e.g., based on the official Playwright image) that
+installs dependencies and runs the tests
+
+ Tests must run successfully inside the Docker container
+o Set up a Jenkins pipeline using a Jenkinsfile (declarative pipeline) that:
+ Pulls the code from the source repository (e.g., GitHub)
+ Builds the Docker image and runs the UI and API tests inside the
+container
+ Publishes the test report (Allure/Extent) and archives screenshots and
+logs
+ Can be triggered on code push or on a schedule
+
+Deliverables:
+ Source Code: Submit all source code files (JS classes, test scripts, configuration files,
+data files).
+ Documentation:
+o Project documentation (including the architecture diagram)
+o Readme file explaining the framework setup and execution steps.
+ Report: The test report generated.
+ CI/CD Files: Dockerfile, Jenkinsfile and screenshots of a successful Jenkins pipeline
+run.
+
+Submission Guidelines:
+ Submit your project as a zip file on Google Classroom by [28 November 2026].
+
+ Include a brief presentation (optional) to demonstrate your framework and discuss key
+aspects.
+Evaluation Criteria:
+ Framework design and architecture
+ Implementation of POM, data-driven testing, Hooks and reporting
+ Implementation of API automation and the CI/CD pipeline (Jenkins &amp; Docker)
+ Code quality, readability, and maintainability
+ Test coverage and effectiveness (Max 20 Testcases)
+ Project documentation and presentation
+
+
+My Code FIles:
+testSetup.js:
+
+import { test as base, expect } from '@playwright/test';
+
+import BasePage from '../pages/BasePage.js';
+import { attachScreenshotAfterEach } from '../utilities/screenshot.js';
+
+// Adactin application URL
+const APP_URL = '
+https://adactinhotelapp.com/HotelAppBuild2/';
+
+// Custom Playwright fixture
+export const test = base.extend({
+
+    pageSetup: [
+        async ({ page }, use) => {
+
+            const basePage = new BasePage(page);
+
+            // Navigate to the application before each test
+            await basePage.navigate(APP_URL);
+
+            // Execute the actual test
+            await use();
+
+        },
+        { auto: true }
+    ]
+
+});
+
+// Automatically attach a screenshot after every test
+test.afterEach(async ({ page }, testInfo) => {
+
+    await attachScreenshotAfterEach(page, testInfo);
+
+});
+
+// Export expect for assertions
+export { expect };
+
+
+BasePage.js:
+
+import { expect } from '@playwright/test';
+
+import { attachStepScreenshot } from '../utilities/screenshot.js';
+
+class BasePage {
+
+    constructor(page) {
+
+        this.page = page;
+
+        // Common navigation locators
+        this.logoutButton = page.getByRole('link', {
+            name: 'Logout'
+        });
+
+        this.logoutMessage = page.locator('.reg_success');
+
+    }
+
+    async navigate(url) {
+
+        await this.page.goto(url, {
+            waitUntil: 'domcontentloaded'
+        });
+
+    }
+
+    async logout() {
+
+        // Verify that the Logout link is available
+        await expect(this.logoutButton).toBeVisible();
+
+        await this.logoutButton.click();
+
+        // Verify successful logout
+        await expect(this.logoutMessage)
+            .toContainText('You have successfully logged out.', {
+                timeout: 15000
+            });
+
+        await attachStepScreenshot(
+            this.page,
+            'Successfully Logged Out'
+        );
+
+    }
+
+}
+
+export default BasePage;
+
+
+loginPage.js:
+
+import { expect } from '@playwright/test';
+
+import BasePage from './BasePage.js';
+import { attachStepScreenshot } from '../utilities/screenshot.js';
+
+class LoginPage extends BasePage {
+
+    constructor(page) {
+
+        super(page);
+
+        // Login locators
+        this.username = page.locator('#username');
+        this.password = page.locator('#password');
+        this.loginButton = page.locator('#login');
+
+        // Login messages
+        this.message = page.locator('.welcome_menu');
+        this.errorMessage = page.locator('.auth_error');
+
+    }
+
+    async verifyLoginPage() {
+
+        await expect(this.username).toBeVisible();
+        await expect(this.password).toBeVisible();
+        await expect(this.loginButton).toBeVisible();
+
+        await attachStepScreenshot(
+            this.page,
+            'Login Page Opened'
+        );
+
+    }
+
+    async login(username, password) {
+
+        // Enter username
+        await this.username.fill(username);
+
+        await attachStepScreenshot(
+            this.page,
+            'Username Entered'
+        );
+
+        // Enter password
+        await this.password.fill(password);
+
+        await attachStepScreenshot(
+            this.page,
+            'Password Entered'
+        );
+
+        // Submit login form
+        await this.loginButton.click();
+
+        // Verify successful login
+        await expect(this.message.first())
+            .toBeVisible({ timeout: 15000 });
+
+        await attachStepScreenshot(
+            this.page,
+            'Successfully Logged In'
+        );
+
+    }
+
+}
+
+export default LoginPage;
+
+
+searchHotelPage.js:
+
+import { expect } from '@playwright/test';
+
+import BasePage from './BasePage.js';
+
+class SearchHotelPage extends BasePage {
+
+    constructor(page) {
+
+        super(page);
+
+        // Search locators
+        this.location = page.locator('#location');
+        this.hotel = page.locator('#hotels');
+        this.roomType = page.locator('#room_type');
+        this.numberOfRooms = page.locator('#room_nos');
+
+        this.checkInDate = page.locator('#datepick_in');
+        this.checkOutDate = page.locator('#datepick_out');
+
+        this.adultsPerRoom = page.locator('#adult_room');
+        this.childrenPerRoom = page.locator('#child_room');
+
+        // Buttons
+        this.searchButton = page.locator('#Submit');
+        this.resetButton = page.locator('#Reset');
+
+        // Validation messages
+        this.errorMessage = page.locator('#location_span');
+
+        // Search results
+        this.firstHotelRadioButton = page.locator('#radiobutton_0');
+
+    }
+
+    async searchHotel(data) {
+
+        // Select hotel search criteria
+        await this.location.selectOption({
+            label: data.location
+        });
+
+        await this.hotel.selectOption({
+            label: data.hotel
+        });
+
+        await this.roomType.selectOption({
+            label: data.roomType
+        });
+
+        await this.numberOfRooms.selectOption(
+            data.numberOfRooms
+        );
+
+        // Enter check-in and check-out dates
+        await this.checkInDate.fill(data.checkInDate);
+
+        await this.checkOutDate.fill(data.checkOutDate);
+
+        // Select guest information
+        await this.adultsPerRoom.selectOption(
+            data.adultsPerRoom
+        );
+
+        await this.childrenPerRoom.selectOption(
+            data.childrenPerRoom
+        );
+
+        // Submit hotel search
+        await this.searchButton.click();
+
+        // Wait for search results
+        await expect(this.firstHotelRadioButton)
+            .toBeVisible({ timeout: 20000 });
+
+    }
+
+    async searchWithMissingFields() {
+
+        // Submit without entering mandatory information
+        await this.searchButton.click();
+
+        // Verify location validation message
+        await expect(this.errorMessage)
+            .toBeVisible({ timeout: 15000 });
+
+    }
+
+    async resetForm() {
+
+        await this.resetButton.click();
+
+    }
+
+}
+
+export default SearchHotelPage;
+
+
+SelectHotelPage.js:
+
+import { expect } from '@playwright/test';
+
+import BasePage from './BasePage.js';
+
+class SelectHotelPage extends BasePage {
+
+    constructor(page) {
+
+        super(page);
+
+        // Hotel selection locators
+        this.firstHotelRadioButton = page.locator('#radiobutton_0');
+
+        this.hotelName = page.locator('#hotel_name_0');
+        this.location = page.locator('#location_0');
+
+        // Navigation buttons
+        this.continueButton = page.locator('#continue');
+        this.cancelButton = page.locator('#cancel');
+
+        // Booking form locator
+        this.bookingFormFirstName = page.locator('#first_name');
+
+    }
+
+    async selectFirstHotel() {
+
+        // Verify that the hotel result is available
+        await expect(this.firstHotelRadioButton)
+            .toBeVisible({ timeout: 20000 });
+
+        await this.firstHotelRadioButton.check();
+
+    }
+
+    async continueBooking() {
+
+        await expect(this.continueButton).toBeVisible();
+
+        await this.continueButton.click();
+
+        // Verify navigation to the booking form
+        await expect(this.bookingFormFirstName)
+            .toBeVisible({ timeout: 20000 });
+
+    }
+
+    async selectHotelAndContinue() {
+
+        await this.selectFirstHotel();
+
+        await this.continueBooking();
+
+    }
+
+    async cancelSelection() {
+
+        await this.cancelButton.click();
+
+    }
+
+}
+
+export default SelectHotelPage;
+
+
+bookingPage.js:
+
+import { expect } from '@playwright/test';
+
+import BasePage from './BasePage.js';
+
+class BookingPage extends BasePage {
+
+    constructor(page) {
+
+        super(page);
+
+        // Personal details
+        this.firstName = page.locator('#first_name');
+        this.lastName = page.locator('#last_name');
+        this.billingAddress = page.locator('#address');
+
+        // Payment details
+        this.creditCardNumber = page.locator('#cc_num');
+        this.creditCardType = page.locator('#cc_type');
+        this.expiryMonth = page.locator('#cc_exp_month');
+        this.expiryYear = page.locator('#cc_exp_year');
+        this.cvv = page.locator('#cc_cvv');
+
+        // Buttons
+        this.bookNowButton = page.locator('#book_now');
+        this.cancelButton = page.locator('#cancel');
+
+        // Personal details validation messages
+        this.firstNameError = page.locator('#first_name_span');
+        this.lastNameError = page.locator('#last_name_span');
+        this.addressError = page.locator('#address_span');
+
+        // Payment validation messages
+        this.cardNumberError = page.locator('#cc_num_span');
+        this.cardTypeError = page.locator('#cc_type_span');
+        this.expiryMonthError = page.locator('#cc_exp_month_span');
+        this.expiryYearError = page.locator('#cc_exp_year_span');
+        this.cvvError = page.locator('#cc_cvv_span');
+
+        // Booking confirmation
+        this.orderNumber = page.locator('#order_no');
+
+    }
+
+    async fillBookingDetails(data) {
+
+        // Enter personal information
+        await this.firstName.fill(data.firstName);
+
+        await this.lastName.fill(data.lastName);
+
+        await this.billingAddress.fill(data.billingAddress);
+
+        // Enter payment information
+        await this.creditCardNumber.fill(data.creditCardNumber);
+
+        await this.creditCardType.selectOption({
+            label: data.creditCardType
+        });
+
+        await this.expiryMonth.selectOption(data.expiryMonth);
+
+        await this.expiryYear.selectOption(data.expiryYear);
+
+        await this.cvv.fill(data.cvv);
+
+    }
+
+    async bookNow() {
+
+        // Verify that the Book Now button is available
+        await expect(this.bookNowButton).toBeVisible();
+
+        await this.bookNowButton.click();
+
+        // Wait for the booking confirmation page
+        await expect(this.orderNumber)
+            .toBeVisible({ timeout: 60000 });
+
+        // Verify that an order number has been generated
+        await expect(this.orderNumber)
+            .not.toHaveValue('', { timeout: 15000 });
+
+    }
+
+    async completeBooking(data) {
+
+        await this.fillBookingDetails(data);
+
+        await this.bookNow();
+
+    }
+
+    async cancelBooking() {
+
+        await this.cancelButton.click();
+
+    }
+
+}
+
+export default BookingPage;
+
+
+ItineraryPage.js:
+
+import { expect } from '@playwright/test';
+
+import BasePage from './BasePage.js';
+
+class ItineraryPage extends BasePage {
+
+    constructor(page) {
+
+        super(page);
+
+        // Booking confirmation
+        this.orderNumber = page.locator('#order_no');
+
+        // Navigation
+        this.bookedItineraryLink = page.getByRole('link', {
+            name: 'Booked Itinerary'
+        });
+
+        // Itinerary search
+        this.orderNumberSearch = page.locator('#order_id_text');
+        this.searchButton = page.locator('#search_hotel_id');
+        this.resetButton = page.locator('#reset');
+
+        // Booking results
+        this.bookingTable = page.locator('#booking_form');
+        this.bookingRows = page.locator('#booking_form tr');
+        this.noBookingMessage = page.locator('#search_result_error');
+
+    }
+
+    async getOrderNumber() {
+
+        // Wait until the generated order number is available
+        await expect(this.orderNumber)
+            .toBeVisible({ timeout: 60000 });
+
+        await expect(this.orderNumber)
+            .not.toHaveValue('');
+
+        return await this.orderNumber.inputValue();
+
+    }
+
+    async openBookedItinerary() {
+
+        await expect(this.bookedItineraryLink).toBeVisible();
+
+        await this.bookedItineraryLink.click();
+
+        // Verify that the itinerary search field is displayed
+        await expect(this.orderNumberSearch)
+            .toBeVisible({ timeout: 15000 });
+
+    }
+
+    async searchBooking(orderNumber) {
+
+        await expect(this.orderNumberSearch).toBeVisible();
+
+        await this.orderNumberSearch.fill(orderNumber);
+
+        await this.searchButton.click();
+
+    }
+
+    async resetSearch() {
+
+        await this.resetButton.click();
+
+    }
+
+}
+
+export default ItineraryPage;
+
+
+loginData.json:
+
+{
+  "validUsers": [
+    {
+      "username": "haristester01",
+      "password": "haristester01",
+      "expectedMsg": "Welcome to Adactin Group of Hotels"
+    }
+  ],
+  "invalidUsers": [
+    {
+      "username": "wronguser123",
+      "password": "wrongpassword",
+      "expectedMsg": "Invalid Login details or Your Password might have expired"
+    }
+  ]
+}
+
+searchdata.json:
+
+{
+  "validSearch": {
+    "location": "Sydney",
+    "hotel": "Hotel Creek",
+    "roomType": "Standard",
+    "numberOfRooms": "1",
+    "checkInDate": "15/12/2026",
+    "checkOutDate": "17/12/2026",
+    "adultsPerRoom": "2",
+    "childrenPerRoom": "0"
+  },
+
+  "missingMandatoryFields": {
+    "location": "",
+    "hotel": "",
+    "roomType": "",
+    "numberOfRooms": "",
+    "checkInDate": "",
+    "checkOutDate": "",
+    "adultsPerRoom": "",
+    "childrenPerRoom": "0"
+  }
+}
+
+
+bookingData.json:
+
+{
+  "validBooking": {
+    "firstName": "Test",
+    "lastName": "User",
+    "billingAddress": "Karachi, Pakistan",
+    "creditCardNumber": "4111111111111111",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  },
+
+  "missingPersonalDetails": {
+    "firstName": "",
+    "lastName": "",
+    "billingAddress": "",
+    "creditCardNumber": "4111111111111111",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  },
+
+  "invalidCardDetails": {
+    "firstName": "Test",
+    "lastName": "User",
+    "billingAddress": "Karachi, Pakistan",
+    "creditCardNumber": "123",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  }
+}
+
+
+apiData.json:
+
+{
+  "baseUrl": "https://api-testing-postman.vercel.app/api/v1",
+  "endpoints": {
+    "allUsers": "/users/all-users",
+    "register": "/users/register",
+    "login": "/users/login",
+    "replaceAccount": "/users/replace-account",
+    "deleteAccount": "/users/delete-account"
+  },
+  "testData": {
+    "newUser": {
+      "fullname": "Playwright API Tester",
+      "emailPrefix": "playwright.api",
+      "usernamePrefix": "pw_api_user",
+      "password": "Password123!"
+    },
+    "updatedUser": {
+      "fullname": "Updated Playwright API Tester",
+      "emailPrefix": "playwright.updated",
+      "usernamePrefix": "pw_api_updated"
+    }
+  },
+  "expectedStatus": {
+    "getAllUsers": 200,
+    "register": 201,
+    "login": 200,
+    "replaceAccount": 200,
+    "deleteAccount": 200
+  },
+  "responseTimeLimitMs": 20000
+}
+
+apiSchemas.json:
+
+{
+  "getAllUsers": {
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "additionalProperties": true
+  },
+
+  "register": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "login": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "replaceAccount": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "deleteAccount": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  }
+}
+
+
+positive-tests.spec.js:
+
+import { test, expect } from '../fixtures/testSetup.js';
+
+// Test data
+import loginData from '../testdata/loginData.json' with { type: 'json' };
+import searchData from '../testdata/searchData.json' with { type: 'json' };
+import bookingData from '../testdata/bookingData.json' with { type: 'json' };
+
+// Page Objects
+import LoginPage from '../pages/loginPage.js';
+import SearchHotelPage from '../pages/searchHotelPage.js';
+import SelectHotelPage from '../pages/SelectHotelPage.js';
+import BookingPage from '../pages/bookingPage.js';
+import ItineraryPage from '../pages/ItineraryPage.js';
+
+// Screenshot utility
+import { attachStepScreenshot } from '../utilities/screenshot.js';
+
+// Test data variables
+const user = loginData.validUsers[0];
+const search = searchData.validSearch;
+const booking = bookingData.validBooking;
+
+
+// =====================================================
+// Reusable Function: Login
+// =====================================================
+
+async function performLogin(page) {
+
+    const loginPage = new LoginPage(page);
+
+    await test.step('01 - Login to Application', async () => {
+
+        await loginPage.verifyLoginPage();
+
+        await loginPage.login(
+            user.username,
+            user.password
+        );
+
+        await expect(loginPage.message.first())
+            .toContainText(user.expectedMsg);
+
+        await attachStepScreenshot(
+            page,
+            'Welcome Message Displayed'
+        );
+
+    });
+
+    return loginPage;
+
+}
+
+
+// =====================================================
+// Reusable Function: Search Hotel
+// =====================================================
+
+async function performHotelSearch(page) {
+
+    const searchPage = new SearchHotelPage(page);
+
+    await test.step('02 - Search Hotel', async () => {
+
+        await searchPage.searchHotel(search);
+
+        await attachStepScreenshot(
+            page,
+            'Hotel Search Results Displayed'
+        );
+
+    });
+
+    return new SelectHotelPage(page);
+
+}
+
+
+// =====================================================
+// Reusable Function: Select Hotel
+// =====================================================
+
+async function proceedToBooking(page, selectPage) {
+
+    const bookingPage = new BookingPage(page);
+
+    await test.step('03 - Select Hotel and Continue', async () => {
+
+        await selectPage.selectHotelAndContinue();
+
+        await expect(bookingPage.firstName)
+            .toBeVisible({ timeout: 20000 });
+
+        await attachStepScreenshot(
+            page,
+            'Booking Form Displayed'
+        );
+
+    });
+
+    return bookingPage;
+
+}
+
+
+// =====================================================
+// Reusable Function: Complete Hotel Booking
+// =====================================================
+
+async function completeHotelBooking(page) {
+
+    await performLogin(page);
+
+    const selectPage = await performHotelSearch(page);
+
+    const bookingPage = await proceedToBooking(
+        page,
+        selectPage
+    );
+
+    await test.step('04 - Fill Booking Details', async () => {
+
+        await bookingPage.fillBookingDetails(booking);
+
+        await attachStepScreenshot(
+            page,
+            'Booking Details Entered'
+        );
+
+    });
+
+    await test.step('05 - Confirm Hotel Booking', async () => {
+
+        await bookingPage.bookNow();
+
+        await attachStepScreenshot(
+            page,
+            'Booking Submitted'
+        );
+
+    });
+
+    const itineraryPage = new ItineraryPage(page);
+
+    await test.step('06 - Verify Booking Confirmation', async () => {
+
+        const orderNumber = await itineraryPage.getOrderNumber();
+
+        expect(orderNumber).not.toBe('');
+
+        await attachStepScreenshot(
+            page,
+            'Booking Confirmation Displayed'
+        );
+
+    });
+
+    return itineraryPage;
+
+}
+
+
+// =====================================================
+// Reusable Function: Logout
+// =====================================================
+
+async function performLogout(pageObject) {
+
+    await test.step('Logout from Application', async () => {
+
+        await pageObject.logout();
+
+    });
+
+}
+
+
+// =====================================================
+// POSITIVE TEST CASES
+// =====================================================
+
+test.describe('Positive Test Cases', () => {
+
+    // Allow additional time for Adactin booking processing.
+    test.describe.configure({ timeout: 150000 });
+
+
+    // -------------------------------------------------
+    // P-01: Login with Valid Credentials
+    // -------------------------------------------------
+
+    test('P-01: Login with valid credentials', async ({ page }) => {
+
+        const loginPage = await performLogin(page);
+
+        await performLogout(loginPage);
+
+    });
+
+
+    // -------------------------------------------------
+    // P-02: Search Hotel with Valid Details
+    // -------------------------------------------------
+
+    test('P-02: Search hotel with valid details', async ({ page }) => {
+
+        await performLogin(page);
+
+        const selectPage = await performHotelSearch(page);
+
+        await expect(selectPage.firstHotelRadioButton)
+            .toBeVisible();
+
+        await performLogout(selectPage);
+
+    });
+
+
+    // -------------------------------------------------
+    // P-03: Select Hotel and Navigate to Booking Form
+    // -------------------------------------------------
+
+    test(
+        'P-03: Successful hotel selection and navigation to booking form',
+        async ({ page }) => {
+
+            await performLogin(page);
+
+            const selectPage = await performHotelSearch(page);
+
+            const bookingPage = await proceedToBooking(
+                page,
+                selectPage
+            );
+
+            await expect(bookingPage.firstName)
+                .toBeVisible();
+
+            await performLogout(bookingPage);
+
+        }
+    );
+
+
+    // -------------------------------------------------
+    // P-04: Verify Booking Confirmation
+    // -------------------------------------------------
+
+    test('P-04: Verify booking confirmation', async ({ page }) => {
+
+        const itineraryPage = await completeHotelBooking(page);
+
+        await test.step('07 - Verify Generated Order Number', async () => {
+
+            const orderNumber = await itineraryPage.getOrderNumber();
+
+            expect(orderNumber).not.toBe('');
+
+            await attachStepScreenshot(
+                page,
+                'Order Number Verified'
+            );
+
+        });
+
+        await performLogout(itineraryPage);
+
+    });
+
+
+    // -------------------------------------------------
+    // P-05: Logout After Booking
+    // -------------------------------------------------
+
+    test('P-05: Logout after booking', async ({ page }) => {
+
+        const itineraryPage = await completeHotelBooking(page);
+
+        await test.step('07 - Verify Booking Before Logout', async () => {
+
+            const orderNumber = await itineraryPage.getOrderNumber();
+
+            expect(orderNumber).not.toBe('');
+
+            await attachStepScreenshot(
+                page,
+                'Booking Details Verified Before Logout'
+            );
+
+        });
+
+        await test.step('08 - Logout After Booking', async () => {
+
+            await itineraryPage.logout();
+
+            await expect(page.locator('.reg_success'))
+                .toContainText('You have successfully logged out.');
+
+        });
+
+    });
+
+});
+
+
+negative-tests.spec.js:
+
+import { test, expect } from '../fixtures/testSetup.js';
+
+// Test data
+import loginData from '../testdata/loginData.json' with { type: 'json' };
+import searchData from '../testdata/searchData.json' with { type: 'json' };
+import bookingData from '../testdata/bookingData.json' with { type: 'json' };
+
+// Page Objects
+import LoginPage from '../pages/loginPage.js';
+import SearchHotelPage from '../pages/searchHotelPage.js';
+import SelectHotelPage from '../pages/SelectHotelPage.js';
+import BookingPage from '../pages/bookingPage.js';
+
+// Test data variables
+const invalidUser = loginData.invalidUsers[0];
+const missingDetails = bookingData.missingPersonalDetails;
+const invalidCard = bookingData.invalidCardDetails;
+
+
+// =====================================================
+// Reusable Function: Login with Valid Credentials
+// =====================================================
+
+async function performLogin(page) {
+
+    const loginPage = new LoginPage(page);
+
+    const user = loginData.validUsers[0];
+
+    await loginPage.login(
+        user.username,
+        user.password
+    );
+
+    await expect(loginPage.message.first())
+        .toContainText(user.expectedMsg);
+
+    return loginPage;
+
+}
+
+
+// =====================================================
+// Reusable Function: Navigate to Booking Form
+// =====================================================
+
+async function navigateToBooking(page) {
+
+    await performLogin(page);
+
+    const searchPage = new SearchHotelPage(page);
+
+    await searchPage.searchHotel(searchData.validSearch);
+
+    const selectPage = new SelectHotelPage(page);
+
+    await selectPage.selectHotelAndContinue();
+
+    const bookingPage = new BookingPage(page);
+
+    await expect(bookingPage.firstName)
+        .toBeVisible({ timeout: 20000 });
+
+    return bookingPage;
+
+}
+
+
+// =====================================================
+// N-01: Login with Invalid Credentials
+// =====================================================
+
+test('N-01: Login with invalid credentials', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await test.step('Enter invalid login credentials', async () => {
+
+        await loginPage.username.fill(invalidUser.username);
+
+        await loginPage.password.fill(invalidUser.password);
+
+        await loginPage.loginButton.click();
+
+    });
+
+    await test.step('Verify invalid login error message', async () => {
+
+        await expect(loginPage.errorMessage.first())
+            .toContainText(invalidUser.expectedMsg);
+
+    });
+
+});
+
+
+// =====================================================
+// N-02: Search Hotel Without Mandatory Fields
+// =====================================================
+
+test('N-02: Search hotel with missing mandatory fields', async ({ page }) => {
+
+    await performLogin(page);
+
+    const searchPage = new SearchHotelPage(page);
+
+    await test.step('Submit search form without mandatory information', async () => {
+
+        await searchPage.searchWithMissingFields();
+
+    });
+
+    await test.step('Verify location validation message', async () => {
+
+        await expect(searchPage.errorMessage)
+            .toBeVisible();
+
+    });
+
+});
+
+
+// =====================================================
+// N-03: Booking with Missing Personal Details
+// =====================================================
+
+test('N-03: Booking with missing personal details', async ({ page }) => {
+
+    const bookingPage = await navigateToBooking(page);
+
+    await test.step('Submit booking form with missing personal details', async () => {
+
+        await bookingPage.fillBookingDetails(missingDetails);
+
+        await bookingPage.bookNowButton.click();
+
+    });
+
+    await test.step('Verify personal information validation errors', async () => {
+
+        await expect(bookingPage.firstNameError)
+            .toBeVisible();
+
+        await expect(bookingPage.lastNameError)
+            .toBeVisible();
+
+        await expect(bookingPage.addressError)
+            .toBeVisible();
+
+    });
+
+    await test.step('Verify booking was not completed', async () => {
+
+        await expect(bookingPage.orderNumber)
+            .not.toBeVisible();
+
+    });
+
+});
+
+
+// =====================================================
+// N-04: Booking with Invalid Credit Card Details
+// =====================================================
+
+test('N-04: Booking with invalid credit card details', async ({ page }) => {
+
+    const bookingPage = await navigateToBooking(page);
+
+    await test.step('Submit booking form with invalid card details', async () => {
+
+        await bookingPage.fillBookingDetails(invalidCard);
+
+        await bookingPage.bookNowButton.click();
+
+    });
+
+    await test.step('Verify credit card validation error', async () => {
+
+        await expect(bookingPage.cardNumberError)
+            .toBeVisible();
+
+    });
+
+    await test.step('Verify booking was not completed', async () => {
+
+        await expect(bookingPage.orderNumber)
+            .not.toBeVisible();
+
+    });
+
+});
+
+
+// =====================================================
+// N-05: Logout Attempt Without Logging In
+// =====================================================
+
+test('N-05: Logout attempt without logging in', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await test.step('Verify unauthenticated login page', async () => {
+
+        await expect(loginPage.username)
+            .toBeVisible();
+
+        await expect(loginPage.password)
+            .toBeVisible();
+
+        await expect(loginPage.logoutButton)
+            .not.toBeVisible();
+
+    });
+
+    await test.step('Attempt to access logout endpoint directly', async () => {
+
+        const response = await page.goto(
+            'https://adactinhotelapp.com/HotelAppBuild2/Logout.php'
+        );
+
+        // Verify that the endpoint returns a valid HTTP response.
+        expect(response).not.toBeNull();
+
+        expect(response.status()).toBe(200);
+
+    });
+
+});
+
+
+end-2-end-test.spec.js:
+
+import { test, expect } from '../fixtures/testSetup.js';
+
+// Test data
+import loginData from '../testdata/loginData.json' with { type: 'json' };
+import searchData from '../testdata/searchData.json' with { type: 'json' };
+import bookingData from '../testdata/bookingData.json' with { type: 'json' };
+
+// Page Object Model classes
+import LoginPage from '../pages/loginPage.js';
+import SearchHotelPage from '../pages/searchHotelPage.js';
+import SelectHotelPage from '../pages/SelectHotelPage.js';
+import BookingPage from '../pages/bookingPage.js';
+import ItineraryPage from '../pages/ItineraryPage.js';
+
+// Screenshot utility
+import { attachStepScreenshot } from '../utilities/screenshot.js';
+
+// Test data
+const user = loginData.validUsers[0];
+const search = searchData.validSearch;
+const booking = bookingData.validBooking;
+
+
+// =====================================================
+// END-TO-END TEST: Complete Hotel Booking Workflow
+// =====================================================
+
+test('E2E-01: Complete hotel booking from login to logout', async ({ page }) => {
+
+    test.setTimeout(120000);
+
+
+    // -------------------------------------------------
+    // STEP 1: LOGIN
+    // -------------------------------------------------
+
+    const loginPage = new LoginPage(page);
+
+    await test.step('01 - Login to Application', async () => {
+
+        await loginPage.verifyLoginPage();
+
+        await loginPage.login(
+            user.username,
+            user.password
+        );
+
+        await expect(loginPage.message.first())
+            .toContainText(user.expectedMsg);
+
+        await attachStepScreenshot(
+            page,
+            'Successfully Logged In'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 2: SEARCH HOTEL
+    // -------------------------------------------------
+
+    const searchPage = new SearchHotelPage(page);
+
+    await test.step('02 - Search Hotel', async () => {
+
+        await searchPage.searchHotel(search);
+
+        await attachStepScreenshot(
+            page,
+            'Hotel Search Results Displayed'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 3: SELECT HOTEL
+    // -------------------------------------------------
+
+    const selectPage = new SelectHotelPage(page);
+
+    await test.step('03 - Select Hotel', async () => {
+
+        await expect(selectPage.firstHotelRadioButton)
+            .toBeVisible({ timeout: 20000 });
+
+        await selectPage.selectHotelAndContinue();
+
+        await attachStepScreenshot(
+            page,
+            'Hotel Selected and Booking Form Displayed'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 4: FILL BOOKING DETAILS
+    // -------------------------------------------------
+
+    const bookingPage = new BookingPage(page);
+
+    await test.step('04 - Fill Booking Details', async () => {
+
+        await expect(bookingPage.firstName)
+            .toBeVisible({ timeout: 20000 });
+
+        await bookingPage.fillBookingDetails(booking);
+
+        await attachStepScreenshot(
+            page,
+            'Booking Details Entered'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 5: CONFIRM HOTEL BOOKING
+    // -------------------------------------------------
+
+    await test.step('05 - Confirm Hotel Booking', async () => {
+
+        await bookingPage.bookNow();
+
+        await attachStepScreenshot(
+            page,
+            'Hotel Booking Submitted'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 6: VERIFY BOOKING CONFIRMATION
+    // -------------------------------------------------
+
+    const itineraryPage = new ItineraryPage(page);
+
+    await test.step('06 - Verify Booking Confirmation', async () => {
+
+        await expect(itineraryPage.orderNumber)
+            .toBeVisible({ timeout: 60000 });
+
+        const orderNumber =
+            await itineraryPage.getOrderNumber();
+
+        expect(orderNumber).not.toBe('');
+
+        await attachStepScreenshot(
+            page,
+            'Booking Confirmation and Order Number Verified'
+        );
+
+    });
+
+
+    // -------------------------------------------------
+    // STEP 7: LOGOUT
+    // -------------------------------------------------
+
+    await test.step('07 - Logout After Successful Booking', async () => {
+
+        await itineraryPage.logout();
+
+        await expect(page.getByText(/successfully logged out/i))
+            .toBeVisible({ timeout: 15000 });
+
+    });
+
+});
+
+
+api.spec.js:
+
+import { test, expect } from '@playwright/test';
+
+// API test data
+import apiData from '../testdata/apiData.json'
+  with { type: 'json' };
+
+// JSON response schemas
+import apiSchemas from '../testdata/apiSchemas.json'
+  with { type: 'json' };
+
+// Reusable API utilities
+import {
+  sendApiRequest,
+  attachApiResponse,
+  createUniqueUser,
+  extractAccessToken,
+  validateJsonSchema,
+  validateResponseHeaders,
+  validateResponseTime
+} from '../utilities/apiHelper.js';
+
+// API configuration
+const {
+  baseUrl,
+  endpoints,
+  testData,
+  expectedStatus,
+  responseTimeLimitMs
+} = apiData;
+
+/**
+ * Generates complete API endpoint URL.
+ */
+function endpoint(path) {
+  return `${baseUrl}${path}`;
+}
+
+/**
+ * Common validation method for all API responses.
+ */
+function validateCommonResponse(
+  response,
+  schema,
+  body
+) {
+  // Validate response headers.
+  validateResponseHeaders(response);
+
+  // Validate response execution time.
+  validateResponseTime(
+    response,
+    responseTimeLimitMs
+  );
+
+  // Validate JSON response structure.
+  validateJsonSchema(
+    body,
+    schema
+  );
+}
+
+/**
+ * Registers a new user.
+ */
+async function registerUser(request, user) {
+  const response = await sendApiRequest(
+    request,
+    'POST',
+    endpoint(endpoints.register),
+    {
+      data: user
+    }
+  );
+
+  const body = await attachApiResponse(
+    response,
+    'Register API Response'
+  );
+
+  expect(response.status())
+    .toBe(expectedStatus.register);
+
+  validateCommonResponse(
+    response,
+    apiSchemas.register,
+    body
+  );
+
+  return {
+    response,
+    body
+  };
+}
+
+/**
+ * Logs in an existing user.
+ */
+async function loginUser(request, user) {
+  const response = await sendApiRequest(
+    request,
+    'POST',
+    endpoint(endpoints.login),
+    {
+      data: {
+        email: user.email,
+        username: user.username,
+        password: user.password
+      }
+    }
+  );
+
+  const body = await attachApiResponse(
+    response,
+    'Login API Response'
+  );
+
+  expect(response.status())
+    .toBe(expectedStatus.login);
+
+  validateCommonResponse(
+    response,
+    apiSchemas.login,
+    body
+  );
+
+  return {
+    response,
+    body,
+    token: extractAccessToken(body)
+  };
+}
+
+
+// =====================================================
+// API AUTOMATION TEST SUITE
+// =====================================================
+
+test.describe('User Management API Tests', () => {
+
+  // ---------------------------------------------------
+  // API-01: GET ALL USERS
+  // ---------------------------------------------------
+
+  test(
+    'API-01 - Get all users and validate response',
+    async ({ request }) => {
+
+      const response = await sendApiRequest(
+        request,
+        'GET',
+        endpoint(endpoints.allUsers)
+      );
+
+      const body = await attachApiResponse(
+        response,
+        'Get All Users API Response'
+      );
+
+      // Status code validation.
+      expect(response.status())
+        .toBe(expectedStatus.getAllUsers);
+
+      // Common API validations.
+      validateCommonResponse(
+        response,
+        apiSchemas.getAllUsers,
+        body
+      );
+
+      // Response body validation.
+      expect(body).toHaveProperty('data');
+
+      expect(Array.isArray(body.data))
+        .toBe(true);
+
+      expect(body.data.length)
+        .toBeGreaterThan(0);
+
+    }
+  );
+
+
+  // ---------------------------------------------------
+  // API-02: REGISTER NEW USER
+  // ---------------------------------------------------
+
+  test(
+    'API-02 - Register a new user',
+    async ({ request }) => {
+
+      const uniqueUser = createUniqueUser(
+        testData.newUser
+      );
+
+      const { response, body } = await registerUser(
+        request,
+        uniqueUser
+      );
+
+      // Response header validation.
+      expect(response.headers()['content-type'])
+        .toMatch(/application\/(?:[\w.-]+\+)?json/i);
+
+      // Response body validation.
+      expect(body).toBeTruthy();
+
+      if (Object.hasOwn(body, 'success')) {
+        expect(body.success).toBe(true);
+      }
+
+      if (Object.hasOwn(body, 'message')) {
+        expect(body.message)
+          .toMatch(/User registered successfully/i);
+      }
+
+    }
+  );
+
+
+  // ---------------------------------------------------
+  // API-03: LOGIN WITH REGISTERED USER
+  // ---------------------------------------------------
+
+  test(
+    'API-03 - Login with a registered user',
+    async ({ request }) => {
+
+      // Create a unique user.
+      const uniqueUser = createUniqueUser(
+        testData.newUser
+      );
+
+      // Register user before login.
+      await registerUser(
+        request,
+        uniqueUser
+      );
+
+      // Login using registered credentials.
+      const {
+        response,
+        body,
+        token
+      } = await loginUser(
+        request,
+        uniqueUser
+      );
+
+      // Response header validation.
+      expect(response.headers()['content-type'])
+        .toMatch(/application\/(?:[\w.-]+\+)?json/i);
+
+      // Response body validation.
+      expect(body).toBeTruthy();
+
+      if (body.data?.user) {
+        expect(body.data.user.username)
+          .toBe(uniqueUser.username);
+      }
+
+      console.log(
+        'Authentication Token Available:',
+        Boolean(token)
+      );
+
+    }
+  );
+
+
+  // ---------------------------------------------------
+  // API-04: PUT REPLACE EXISTING USER
+  // ---------------------------------------------------
+
+  test(
+    'API-04 - Replace an existing user account using PUT',
+    async ({ request }) => {
+
+      // Create unique user.
+      const uniqueUser = createUniqueUser(
+        testData.newUser
+      );
+
+      // Register user.
+      await registerUser(
+        request,
+        uniqueUser
+      );
+
+      // Login user.
+      const loginResult = await loginUser(
+        request,
+        uniqueUser
+      );
+
+      const suffix = Date.now();
+
+      // Updated user information.
+      const updatedUser = {
+        fullname: testData.updatedUser.fullname,
+        email: `${testData.updatedUser.emailPrefix}.${suffix}@example.com`,
+        username: `${testData.updatedUser.usernamePrefix}_${suffix}`
+      };
+
+      // Authentication headers.
+      const headers = loginResult.token
+        ? {
+            Authorization: `Bearer ${loginResult.token}`
+          }
+        : {};
+
+      // Send PUT request.
+      const response = await sendApiRequest(
+        request,
+        'PUT',
+        endpoint(endpoints.replaceAccount),
+        {
+          data: updatedUser,
+          headers
+        }
+      );
+
+      const body = await attachApiResponse(
+        response,
+        'Replace Account API Response'
+      );
+
+      // Status code validation.
+      expect(response.status())
+        .toBe(expectedStatus.replaceAccount);
+
+      // Common API validations.
+      validateCommonResponse(
+        response,
+        apiSchemas.replaceAccount,
+        body
+      );
+
+      // Response body validation.
+      if (body.data?.user) {
+
+        expect(body.data.user.username)
+          .toBe(updatedUser.username);
+
+        expect(body.data.user.email)
+          .toBe(updatedUser.email);
+
+      }
+
+    }
+  );
+
+
+  // ---------------------------------------------------
+  // API-05: DELETE AUTHENTICATED USER
+  // ---------------------------------------------------
+
+  test(
+    'API-05 - Delete an authenticated user account',
+    async ({ request }) => {
+
+      // Create unique user.
+      const uniqueUser = createUniqueUser(
+        testData.newUser
+      );
+
+      // Register user.
+      await registerUser(
+        request,
+        uniqueUser
+      );
+
+      // Login user.
+      const loginResult = await loginUser(
+        request,
+        uniqueUser
+      );
+
+      // Authentication headers.
+      const headers = loginResult.token
+        ? {
+            Authorization: `Bearer ${loginResult.token}`
+          }
+        : {};
+
+      // Send DELETE request.
+      const response = await sendApiRequest(
+        request,
+        'DELETE',
+        endpoint(endpoints.deleteAccount),
+        {
+          headers
+        }
+      );
+
+      const body = await attachApiResponse(
+        response,
+        'Delete Account API Response'
+      );
+
+      // Status code validation.
+      expect(response.status())
+        .toBe(expectedStatus.deleteAccount);
+
+      // Common API validations.
+      validateCommonResponse(
+        response,
+        apiSchemas.deleteAccount,
+        body
+      );
+
+    }
+  );
+
+});
+
+
+screenshot.js:
+
+import { test } from '@playwright/test';
+
+/**
+ * Attach screenshot during test execution.
+ */
+export async function attachStepScreenshot(page, name) {
+
+    await test.info().attach(name, {
+
+        body: await page.screenshot(),
+
+        contentType: 'image/png'
+
+    });
+
+}
+
+/**
+ * Attach screenshot after test execution.
+ */
+export async function attachScreenshotAfterEach(page, testInfo) {
+
+    const screenshotName =
+        testInfo.status !== testInfo.expectedStatus
+            ? 'Failure Screenshot'
+            : 'Final Screenshot';
+
+    await testInfo.attach(screenshotName, {
+
+        body: await page.screenshot(),
+
+        contentType: 'image/png'
+
+    });
+
+}
+
+
+alertHandler.js:
+
+export class AlertHandler {
+  // Accept a browser alert or confirmation dialog
+  static async acceptDialog(page) {
+    page.once('dialog', async (dialog) => {
+      await dialog.accept();
+    });
+  }
+
+  // Dismiss a browser confirmation dialog
+  static async dismissDialog(page) {
+    page.once('dialog', async (dialog) => {
+      await dialog.dismiss();
+    });
+  }
+
+  // Read the message displayed in a browser dialog
+  static async getDialogMessage(page) {
+    return new Promise((resolve) => {
+      page.once('dialog', async (dialog) => {
+        const message = dialog.message();
+        await dialog.accept();
+        resolve(message);
+      });
+    });
+  }
+
+  // Accept a prompt and enter a value
+  static async acceptPrompt(page, value) {
+    page.once('dialog', async (dialog) => {
+      await dialog.accept(value);
+    });
+  }
+}
+
+
+apiHelper.js:
+
+import { test, expect } from '@playwright/test';
+import Ajv from 'ajv';
+
+// Initialize JSON Schema validator.
+const ajv = new Ajv({
+  allErrors: true,
+  strict: false
+});
+
+// Store response execution times.
+const responseTimings = new WeakMap();
+
+/**
+ * Sends HTTP requests using Playwright APIRequestContext.
+ * Supports GET, POST, PUT, PATCH and DELETE.
+ * Measures the time taken to receive each response.
+ */
+export async function sendApiRequest(
+  request,
+  method,
+  url,
+  options = {}
+) {
+  const normalizedMethod = method.toLowerCase();
+
+  const supportedMethods = [
+    'get',
+    'post',
+    'put',
+    'patch',
+    'delete'
+  ];
+
+  if (!supportedMethods.includes(normalizedMethod)) {
+    throw new Error(`Unsupported API method: ${method}`);
+  }
+
+  const startTime = Date.now();
+
+  const response = await request[normalizedMethod](
+    url,
+    options
+  );
+
+  const responseTime = Date.now() - startTime;
+
+  responseTimings.set(response, responseTime);
+
+  return response;
+}
+
+/**
+ * Reads and attaches API response to Playwright and Allure reports.
+ */
+export async function attachApiResponse(
+  response,
+  attachmentName
+) {
+  let responseBody;
+
+  try {
+    responseBody = await response.json();
+  } catch {
+    responseBody = await response.text();
+  }
+
+  const formattedBody =
+    typeof responseBody === 'string'
+      ? responseBody
+      : JSON.stringify(responseBody, null, 2);
+
+  await test.info().attach(attachmentName, {
+    body: Buffer.from(formattedBody),
+    contentType:
+      typeof responseBody === 'string'
+        ? 'text/plain'
+        : 'application/json'
+  });
+
+  return responseBody;
+}
+
+/**
+ * Validates API response against a JSON Schema.
+ */
+export function validateJsonSchema(
+  responseBody,
+  schema
+) {
+  const validate = ajv.compile(schema);
+
+  const isValid = validate(responseBody);
+
+  if (!isValid) {
+    const errors = ajv.errorsText(
+      validate.errors,
+      {
+        separator: '\n'
+      }
+    );
+
+    throw new Error(
+      `JSON Schema Validation Failed:\n${errors}`
+    );
+  }
+
+  expect(isValid).toBe(true);
+}
+
+/**
+ * Validates common API response headers.
+ * All endpoints in this framework are expected to return JSON.
+ */
+export function validateResponseHeaders(response) {
+  const headers = response.headers();
+
+  expect(headers['content-type'])
+    .toBeDefined();
+
+  expect(headers['content-type'])
+    .toMatch(/application\/(?:[\w.-]+\+)?json/i);
+}
+
+/**
+ * Validates API response execution time.
+ */
+export function validateResponseTime(
+  response,
+  limitMs
+) {
+  const responseTime = responseTimings.get(response);
+
+  expect(responseTime)
+    .toBeDefined();
+
+  console.log(
+    `API Response Time: ${responseTime} ms`
+  );
+
+  expect(responseTime)
+    .toBeLessThan(limitMs);
+
+  return responseTime;
+}
+
+/**
+ * Creates unique user details for independent API tests.
+ */
+export function createUniqueUser(
+  userData,
+  suffix = Date.now()
+) {
+  return {
+    fullname: userData.fullname,
+    email: `${userData.emailPrefix}.${suffix}@example.com`,
+    username: `${userData.usernamePrefix}_${suffix}`,
+    password: userData.password
+  };
+}
+
+/**
+ * Extracts authentication token from API response.
+ */
+export function extractAccessToken(responseBody) {
+  return (
+    responseBody?.accessToken ??
+    responseBody?.token ??
+    responseBody?.data?.accessToken ??
+    responseBody?.data?.token ??
+    responseBody?.data?.user?.accessToken ??
+    null
+  );
+}
+
+
+wait.js:
+
+import { expect } from '@playwright/test';
+
+export class WaitUtils {
+  // Wait until an element becomes visible
+  static async waitForVisible(locator, timeout = 10000) {
+    await expect(locator).toBeVisible({ timeout });
+  }
+
+  // Wait until an element becomes hidden
+  static async waitForHidden(locator, timeout = 10000) {
+    await expect(locator).toBeHidden({ timeout });
+  }
+
+  // Wait until an element becomes enabled
+  static async waitForEnabled(locator, timeout = 10000) {
+    await expect(locator).toBeEnabled({ timeout });
+  }
+
+  // Wait until the page reaches a specific URL
+  static async waitForURL(page, url, timeout = 10000) {
+    await page.waitForURL(url, { timeout });
+  }
+
+  // Wait until a specific network response is received
+  static async waitForResponse(page, urlPattern, timeout = 15000) {
+    return await page.waitForResponse(urlPattern, { timeout });
+  }
+
+  // Wait until an element contains the expected text
+  static async waitForText(locator, expectedText, timeout = 10000) {
+    await expect(locator).toContainText(expectedText, { timeout });
+  }
+}

@@ -1,0 +1,3 @@
+API Response Time: 1172 ms
+API Response Time: 1213 ms
+Authentication Token Available: true

@@ -1,0 +1,24 @@
+
+{
+  "validSearch": {
+    "location": "Sydney",
+    "hotel": "Hotel Creek",
+    "roomType": "Standard",
+    "numberOfRooms": "1",
+    "checkInDate": "15/12/2026",
+    "checkOutDate": "17/12/2026",
+    "adultsPerRoom": "2",
+    "childrenPerRoom": "0"
+  },
+
+  "missingMandatoryFields": {
+    "location": "",
+    "hotel": "",
+    "roomType": "",
+    "numberOfRooms": "",
+    "checkInDate": "",
+    "checkOutDate": "",
+    "adultsPerRoom": "",
+    "childrenPerRoom": "0"
+  }
+}

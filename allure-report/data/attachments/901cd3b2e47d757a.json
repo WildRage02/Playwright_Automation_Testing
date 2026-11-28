@@ -1,0 +1,15 @@
+{
+  "statusCode": 200,
+  "data": {
+    "_id": "6b0a62584c7fd4aaf4dd9436",
+    "username": "pw_api_updated_1795838760014",
+    "email": "playwright.updated.1795838760014@example.com",
+    "fullname": "Updated Playwright API Tester",
+    "createdAt": "2026-11-28T05:10:48.820Z",
+    "updatedAt": "2026-11-28T05:10:51.046Z",
+    "__v": 0,
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjBhNjI1ODRjN2ZkNGFhZjRkZDk0MzYiLCJlbWFpbCI6InBsYXl3cmlnaHQuYXBpLjE3OTU4Mzg3NTc2MTRAZXhhbXBsZS5jb20iLCJ1c2VybmFtZSI6IlBsYXl3cmlnaHQgQVBJIFRlc3RlciIsImlhdCI6MTc5NTg0MjY1MCwiZXhwIjoxNzk2NzA2NjUwfQ.kDg_ckX28IT82LCGFcDuqzA7Tk-TZWbMgrIUrX8_d-Y"
+  },
+  "message": "User details replaced successfully",
+  "success": true
+}

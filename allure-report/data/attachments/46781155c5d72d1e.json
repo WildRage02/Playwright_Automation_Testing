@@ -1,0 +1,14 @@
+{
+  "statusCode": 201,
+  "data": {
+    "_id": "6b084da667940c75fdba8aa0",
+    "username": "pw_api_user_1795706279405",
+    "email": "playwright.api.1795706279405@example.com",
+    "fullname": "Playwright API Tester",
+    "createdAt": "2026-11-26T15:17:58.781Z",
+    "updatedAt": "2026-11-26T15:17:58.781Z",
+    "__v": 0
+  },
+  "message": "User registered Successfully",
+  "success": true
+}

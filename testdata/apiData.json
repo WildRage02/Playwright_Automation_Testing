@@ -1,0 +1,31 @@
+{
+  "baseUrl": "https://api-testing-postman.vercel.app/api/v1",
+  "endpoints": {
+    "allUsers": "/users/all-users",
+    "register": "/users/register",
+    "login": "/users/login",
+    "replaceAccount": "/users/replace-account",
+    "deleteAccount": "/users/delete-account"
+  },
+  "testData": {
+    "newUser": {
+      "fullname": "Playwright API Tester",
+      "emailPrefix": "playwright.api",
+      "usernamePrefix": "pw_api_user",
+      "password": "Password123!"
+    },
+    "updatedUser": {
+      "fullname": "Updated Playwright API Tester",
+      "emailPrefix": "playwright.updated",
+      "usernamePrefix": "pw_api_updated"
+    }
+  },
+  "expectedStatus": {
+    "getAllUsers": 200,
+    "register": 201,
+    "login": 200,
+    "replaceAccount": 200,
+    "deleteAccount": 200
+  },
+  "responseTimeLimitMs": 20000
+}

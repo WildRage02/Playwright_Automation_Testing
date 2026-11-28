@@ -1,0 +1,43 @@
+
+{
+  "getAllUsers": {
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "additionalProperties": true
+  },
+
+  "register": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "login": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "replaceAccount": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  },
+
+  "deleteAccount": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": true
+  }
+}

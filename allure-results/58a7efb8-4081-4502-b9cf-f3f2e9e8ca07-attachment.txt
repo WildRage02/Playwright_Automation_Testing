@@ -1,0 +1,3 @@
+API Response Time: 1105 ms
+API Response Time: 1165 ms
+API Response Time: 679 ms

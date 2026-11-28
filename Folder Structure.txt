@@ -1,0 +1,33 @@
+FOLDER STRUCTURE:
+ArafatKhan_22K-4174_adactinautomation
+    fixtures/testSetup.js
+    pages/BasePage;js
+         /loginPage.js
+         /searchHotelPage.js
+         /SelectHotelPage.js
+         /bookingPage.js
+         /ItineraryPage.js
+
+    testdata/loginData.json
+            /searchData.json
+            /bookingData.json
+            /apiData.json
+            /apiSchemas.json
+
+    tests/positive-tests.spec.js
+         /negative-tests.spec.js
+         /end-2-end-test.spec.js
+         /api.spec.js
+
+    utilities/screenshot.js
+             /apiHelper.js
+             /wait.js
+             /alertHelper.js
+
+    package-lock.json
+    package.json
+    playwright.config.js
+
+    allure-report/
+
+    allure-results/

@@ -1,0 +1,35 @@
+
+{
+  "validBooking": {
+    "firstName": "Test",
+    "lastName": "User",
+    "billingAddress": "Karachi, Pakistan",
+    "creditCardNumber": "4111111111111111",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  },
+
+  "missingPersonalDetails": {
+    "firstName": "",
+    "lastName": "",
+    "billingAddress": "",
+    "creditCardNumber": "4111111111111111",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  },
+
+  "invalidCardDetails": {
+    "firstName": "Test",
+    "lastName": "User",
+    "billingAddress": "Karachi, Pakistan",
+    "creditCardNumber": "123",
+    "creditCardType": "VISA",
+    "expiryMonth": "12",
+    "expiryYear": "2028",
+    "cvv": "123"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "arafatkhan_22k-4174_adactinautomation",
+  "version": "1.0.0",
+  "description": "Adactin Hotel Application UI and API Automation Framework using Playwright",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test tests/api.spec.js",
+    "test:ui": "playwright test tests/positive-tests.spec.js tests/negative-tests.spec.js tests/end-2-end-test.spec.js",
+    "report": "allure generate allure-results --clean",
+    "report:open": "allure open"
+  },
+  "keywords": [
+    "playwright",
+    "automation-testing",
+    "adactin",
+    "api-testing",
+    "json-schema",
+    "allure"
+  ],
+  "author": "Arafat Khan",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^26.6.6",
+    "ajv": "^8.17.1",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.14.0"
+  }
+}
